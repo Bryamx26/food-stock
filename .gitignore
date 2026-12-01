@@ -4,3 +4,7 @@ data/
 *.db
 *.db-*
 .env
+
+# Données du restaurant (dépôt public)
+*.xlsx
+*.pdf
