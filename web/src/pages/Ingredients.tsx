@@ -30,13 +30,13 @@ export function IngredientsPage() {
   }, []);
 
   const categories = useMemo(
-    () => [...new Set((items ?? []).map((i) => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')),
+    () => [...new Set((items ?? []).map((i) => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')),
     [items],
   );
   const filtered = (items ?? []).filter(
     (i) =>
       (!category || i.category === category) &&
-      i.name.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es')),
+      i.name.toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr')),
   );
 
   return (

@@ -8,7 +8,7 @@ import { FoodCostService, HttpError } from './service';
 
 function idParam(req: Request): number {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Identificador no válido');
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Identifiant invalide');
   return id;
 }
 
@@ -46,7 +46,7 @@ export function createApp(db: DB, opts: { staticDir?: string } = {}) {
     res.json(service.previewRecipe(recipeInput.parse(req.body), existingId));
   });
 
-  api.use((_req, _res, next) => next(new HttpError(404, 'Ruta no encontrada')));
+  api.use((_req, _res, next) => next(new HttpError(404, 'Route introuvable')));
   app.use('/api', api);
 
   if (opts.staticDir && fs.existsSync(opts.staticDir)) {
@@ -60,10 +60,10 @@ export function createApp(db: DB, opts: { staticDir?: string } = {}) {
     } else if (err instanceof HttpError) {
       res.status(err.status).json({ error: err.message });
     } else if (err instanceof SyntaxError) {
-      res.status(400).json({ error: 'JSON no válido' });
+      res.status(400).json({ error: 'JSON invalide' });
     } else {
       console.error(err);
-      res.status(500).json({ error: 'Error interno del servidor' });
+      res.status(500).json({ error: 'Erreur interne du serveur' });
     }
   });
 

@@ -74,13 +74,13 @@ export function App() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">
+          <button className="icon-btn menu-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
             ☰
           </button>
           <strong>{t.app.name}</strong>
         </header>
         <main className="content">
-          {error && <div className="error-banner">No se puede conectar con el servidor: {error}</div>}
+          {error && <div className="error-banner">Impossible de joindre le serveur : {error}</div>}
           {settings && <SettingsContext.Provider value={settings}>{page}</SettingsContext.Provider>}
         </main>
       </div>

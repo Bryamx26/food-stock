@@ -163,13 +163,13 @@ describe('escandallo', () => {
 
   it('detecta unidades incompatibles', () => {
     const engine = new CostEngine([huevo], [recipe({ id: 1, name: 'X', lines: [{ kind: 'ingredient', refId: 4, quantity: 100, unit: 'g', basis: 'bruto', lossOverride: null }] })]);
-    expect(() => engine.costRecipe(1)).toThrow(/no es compatible/);
+    expect(() => engine.costRecipe(1)).toThrow(/n'est pas compatible/);
   });
 
   it('detecta referencias circulares', () => {
     const a = recipe({ id: 1, name: 'A', lines: [{ kind: 'recipe', refId: 2, quantity: 1, unit: 'ud', basis: 'bruto', lossOverride: null }] });
     const b = recipe({ id: 2, name: 'B', lines: [{ kind: 'recipe', refId: 1, quantity: 1, unit: 'ud', basis: 'bruto', lossOverride: null }] });
-    expect(() => new CostEngine([], [a, b]).costRecipe(1)).toThrow(/circular/);
+    expect(() => new CostEngine([], [a, b]).costRecipe(1)).toThrow(/circulaire/);
   });
 
   it('encuentra las recetas afectadas por un ingrediente (también indirectamente)', () => {

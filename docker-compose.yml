@@ -1,0 +1,32 @@
+# Food&Stock derrière Cloudflare Tunnel -> Traefik (voir ../sandbox/cloudflare)
+#   App (front + API) : https://food-stock-dev.bryam.tech
+# Aucun port publié sur l'hôte : Traefik joint le conteneur via le réseau "cloudflare".
+services:
+  app:
+    build:
+      context: .
+      platforms:
+        - linux/amd64
+        - linux/arm64
+    image: bryamx26/food-stock:0.1
+    container_name: food-stock
+    # UID/GID de l'hôte : l'app doit pouvoir écrire la base SQLite dans ./data
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      - DB_FILE=/app/data/food-stock.db
+    volumes:
+      # Base SQLite persistante
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - cloudflare
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=cloudflare
+      - traefik.http.routers.food-stock.rule=Host(`food-stock-dev.bryam.tech`)
+      - traefik.http.routers.food-stock.entrypoints=web
+      - traefik.http.services.food-stock.loadbalancer.server.port=3001
+
+networks:
+  cloudflare:
+    external: true

@@ -180,7 +180,7 @@ export class FoodCostService {
 
   getIngredient(id: number) {
     const row = this.db.prepare('SELECT * FROM ingredients WHERE id = ?').get(id) as IngredientRow | undefined;
-    if (!row) throw new HttpError(404, 'Ingrediente no encontrado');
+    if (!row) throw new HttpError(404, 'Ingrédient introuvable');
     const recipes = this.db
       .prepare(
         `SELECT DISTINCT r.id, r.name FROM recipe_lines l JOIN recipes r ON r.id = l.recipe_id
@@ -231,7 +231,7 @@ export class FoodCostService {
   updateIngredient(id: number, input: IngredientInput) {
     this.tx(() => {
       const before = this.db.prepare('SELECT * FROM ingredients WHERE id = ?').get(id) as IngredientRow | undefined;
-      if (!before) throw new HttpError(404, 'Ingrediente no encontrado');
+      if (!before) throw new HttpError(404, 'Ingrédient introuvable');
       this.assertUniqueName('ingredients', input.name, id);
       this.db
         .prepare(
@@ -250,7 +250,7 @@ export class FoodCostService {
 
       const affected = dependentRecipeIds(this.allRecipeData(), { kind: 'ingredient', id });
       if (affected.size) {
-        const reason = priceChanged ? `Precio de ${input.name} actualizado` : `Ingrediente ${input.name} modificado`;
+        const reason = priceChanged ? `Prix de ${input.name} mis à jour` : `Ingrédient ${input.name} modifié`;
         this.refreshSnapshots(reason, affected);
       }
     });
@@ -266,7 +266,7 @@ export class FoodCostService {
         throw new HttpError(409, `No se puede eliminar: se usa en ${used.map((u) => u.name).join(', ')}`);
       }
       const res = this.db.prepare('DELETE FROM ingredients WHERE id = ?').run(id);
-      if (res.changes === 0) throw new HttpError(404, 'Ingrediente no encontrado');
+      if (res.changes === 0) throw new HttpError(404, 'Ingrédient introuvable');
     });
   }
 
@@ -312,7 +312,7 @@ export class FoodCostService {
 
   getRecipe(id: number) {
     const row = this.db.prepare('SELECT * FROM recipes WHERE id = ?').get(id) as RecipeRow | undefined;
-    if (!row) throw new HttpError(404, 'Receta no encontrada');
+    if (!row) throw new HttpError(404, 'Recette introuvable');
     const data = this.allRecipeData().find((r) => r.id === id)!;
     let cost: RecipeCost | null = null;
     let error: string | null = null;
@@ -380,7 +380,7 @@ export class FoodCostService {
         .run(input.name, input.kind, input.category, input.yieldQuantity, input.yieldUnit, input.portions, input.salePrice, input.vatRate, input.notes);
       const newId = Number(res.lastInsertRowid);
       this.writeLines(newId, input);
-      this.refreshSnapshots('Receta creada', new Set([newId]));
+      this.refreshSnapshots('Recette créée', new Set([newId]));
       return newId;
     });
     return this.getRecipe(id);
@@ -389,7 +389,7 @@ export class FoodCostService {
   updateRecipe(id: number, input: RecipeInput) {
     this.tx(() => {
       const exists = this.db.prepare('SELECT 1 FROM recipes WHERE id = ?').get(id);
-      if (!exists) throw new HttpError(404, 'Receta no encontrada');
+      if (!exists) throw new HttpError(404, 'Recette introuvable');
       this.assertUniqueName('recipes', input.name, id);
       this.db
         .prepare(
@@ -416,7 +416,7 @@ export class FoodCostService {
         throw new HttpError(409, `No se puede eliminar: se usa como subreceta en ${used.map((u) => u.name).join(', ')}`);
       }
       const res = this.db.prepare('DELETE FROM recipes WHERE id = ?').run(id);
-      if (res.changes === 0) throw new HttpError(404, 'Receta no encontrada');
+      if (res.changes === 0) throw new HttpError(404, 'Recette introuvable');
     });
   }
 
@@ -428,11 +428,11 @@ export class FoodCostService {
     );
     input.lines.forEach((l, i) => {
       if (l.kind === 'recipe' && l.refId === recipeId) {
-        throw new HttpError(422, 'Una receta no puede contenerse a sí misma');
+        throw new HttpError(422, 'Une recette ne peut pas se contenir elle-même');
       }
       const table = l.kind === 'ingredient' ? 'ingredients' : 'recipes';
       if (!this.db.prepare(`SELECT 1 FROM ${table} WHERE id = ?`).get(l.refId)) {
-        throw new HttpError(422, `Línea ${i + 1}: ${l.kind === 'ingredient' ? 'ingrediente' : 'subreceta'} inexistente`);
+        throw new HttpError(422, `Ligne ${i + 1} : ${l.kind === 'ingredient' ? 'ingrédient' : 'sous-recette'} inexistant${l.kind === 'ingredient' ? '' : 'e'}`);
       }
       const o = l.lossOverride;
       stmt.run(
@@ -495,7 +495,7 @@ export class FoodCostService {
   private assertUniqueName(table: 'ingredients' | 'recipes', name: string, exceptId?: number) {
     const row = this.db.prepare(`SELECT id FROM ${table} WHERE name = ? COLLATE NOCASE`).get(name) as { id: number } | undefined;
     if (row && row.id !== exceptId) {
-      throw new HttpError(409, `Ya existe ${table === 'ingredients' ? 'un ingrediente' : 'una receta'} con el nombre "${name}"`);
+      throw new HttpError(409, `${table === 'ingredients' ? 'Un ingrédient' : 'Une recette'} nommé${table === 'ingredients' ? '' : 'e'} "${name}" existe déjà`);
     }
   }
 }

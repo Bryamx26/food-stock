@@ -46,7 +46,7 @@ describe('API de escandallos', () => {
     expect(after.history).toHaveLength(2);
     expect(after.history[0].totalCost).toBeCloseTo(0.5);
     expect(after.history[1].totalCost).toBeCloseTo(0.4);
-    expect(after.history[0].reason).toMatch(/Precio de Nata/);
+    expect(after.history[0].reason).toMatch(/Prix de Nata/);
   });
 
   it('rechaza un cambio de unidad que rompe un escandallo y no guarda nada', async () => {
@@ -64,7 +64,7 @@ describe('API de escandallos', () => {
     const b = (await request(app).post('/api/recipes').send(recipeBody({ name: 'B', kind: 'elaboracion', lines: [{ kind: 'recipe', refId: a.id, quantity: 1, unit: 'ud', basis: 'bruto' }] }))).body;
     const res = await request(app).put(`/api/recipes/${a.id}`).send(recipeBody({ name: 'A', kind: 'elaboracion', lines: [{ kind: 'recipe', refId: b.id, quantity: 1, unit: 'ud', basis: 'bruto' }] }));
     expect(res.status).toBe(422);
-    expect(res.body.error).toMatch(/circular/);
+    expect(res.body.error).toMatch(/circulaire/);
   });
 
   it('no permite borrar ingredientes en uso ni nombres duplicados', async () => {

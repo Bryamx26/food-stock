@@ -18,7 +18,7 @@ export function RecipesPage() {
   }, []);
 
   const filtered = (items ?? []).filter(
-    (r) => (!kind || r.kind === kind) && r.name.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es')),
+    (r) => (!kind || r.kind === kind) && r.name.toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr')),
   );
 
   const stats = useMemo(() => {

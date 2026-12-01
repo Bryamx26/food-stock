@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react';
 import { DISPLAY_UNIT, dimensionOf, fromBase, unitFactor, type Dimension, type Unit } from '../../src/domain/units';
 import type { Settings } from './api';
+import { t } from './i18n';
 
 export const SettingsContext = createContext<Settings>({
   currency: 'EUR',
-  locale: 'es-ES',
+  locale: 'fr-BE',
   defaultVatRate: 12,
   targetFoodCostPct: 30,
 });
@@ -30,12 +31,12 @@ export function useFormat() {
     unitPrice: (pricePerBase: number | null | undefined, dimension: Dimension) => {
       if (pricePerBase === null || pricePerBase === undefined) return '—';
       const u = DISPLAY_UNIT[dimension];
-      return `${money4.format(pricePerBase * unitFactor(u))}/${u}`;
+      return `${money4.format(pricePerBase * unitFactor(u))}/${t.units[u]}`;
     },
     /** Cantidad en unidad base mostrada en la unidad más legible. */
     quantity: (base: number, unitHint: Unit) => {
       const dim = dimensionOf(unitHint);
-      if (dim === 'unidad') return `${num(base, 2)} ud`;
+      if (dim === 'unidad') return `${num(base, 2)} ${t.units.ud}`;
       const big = DISPLAY_UNIT[dim];
       const small = dim === 'masa' ? 'g' : 'ml';
       return Math.abs(base) >= 1000 ? `${num(fromBase(base, big), 3)} ${big}` : `${num(base, 1)} ${small}`;

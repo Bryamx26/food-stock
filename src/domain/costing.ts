@@ -25,7 +25,7 @@
  *   PVP recomendado            = coste por ración / food cost objetivo x (1 + IVA)
  */
 
-import { type Unit, dimensionOf, sameDimension, toBase } from './units';
+import { type Unit, sameDimension, toBase } from './units';
 
 export const LOSS_KEYS = ['cleaning', 'peeling', 'cooking', 'preparation'] as const;
 export type LossKey = (typeof LOSS_KEYS)[number];
@@ -125,7 +125,7 @@ export function validateLosses(losses: Losses, context: string): void {
   for (const key of LOSS_KEYS) {
     const v = losses[key];
     if (!Number.isFinite(v) || v < 0 || v >= 100) {
-      throw new CostingError(`${context}: la merma debe estar entre 0 y 99,99 %`);
+      throw new CostingError(`${context} : la perte doit être comprise entre 0 et 99,99 %`);
     }
   }
 }
@@ -138,8 +138,8 @@ export function yieldFactor(losses: Losses): number {
 /** Precio por unidad base (€/g, €/ml o €/ud) de un ingrediente. */
 export function ingredientPricePerBase(ing: Pick<IngredientData, 'packQuantity' | 'packUnit' | 'packPrice'>): number {
   const base = toBase(ing.packQuantity, ing.packUnit);
-  if (!(base > 0)) throw new CostingError('La cantidad del formato de compra debe ser mayor que 0');
-  if (!Number.isFinite(ing.packPrice) || ing.packPrice < 0) throw new CostingError('El precio no puede ser negativo');
+  if (!(base > 0)) throw new CostingError('La quantité du conditionnement doit être supérieure à 0');
+  if (!Number.isFinite(ing.packPrice) || ing.packPrice < 0) throw new CostingError('Le prix ne peut pas être négatif');
   return ing.packPrice / base;
 }
 
@@ -180,10 +180,10 @@ export class CostEngine {
     const cached = this.cache.get(recipeId);
     if (cached) return cached;
     const recipe = this.recipes.get(recipeId);
-    if (!recipe) throw new CostingError(`La receta #${recipeId} no existe`);
+    if (!recipe) throw new CostingError(`La recette #${recipeId} n'existe pas`);
     if (stack.includes(recipeId)) {
       const path = [...stack, recipeId].map((id) => this.recipes.get(id)?.name ?? `#${id}`).join(' → ');
-      throw new CostingError(`Referencia circular entre recetas: ${path}`);
+      throw new CostingError(`Référence circulaire entre recettes : ${path}`);
     }
     const result = this.computeRecipe(recipe, [...stack, recipeId]);
     this.cache.set(recipeId, result);
@@ -191,9 +191,9 @@ export class CostEngine {
   }
 
   private computeRecipe(recipe: RecipeData, stack: number[]): RecipeCost {
-    if (!(recipe.portions > 0)) throw new CostingError(`${recipe.name}: las raciones deben ser mayores que 0`);
-    if (!(recipe.yieldQuantity > 0)) throw new CostingError(`${recipe.name}: la cantidad producida debe ser mayor que 0`);
-    if (!(recipe.vatRate >= 0)) throw new CostingError(`${recipe.name}: IVA no válido`);
+    if (!(recipe.portions > 0)) throw new CostingError(`${recipe.name} : le nombre de portions doit être supérieur à 0`);
+    if (!(recipe.yieldQuantity > 0)) throw new CostingError(`${recipe.name} : la quantité produite doit être supérieure à 0`);
+    if (!(recipe.vatRate >= 0)) throw new CostingError(`${recipe.name} : TVA invalide`);
 
     const partial = recipe.lines.map((line, index) => this.computeLine(recipe, line, index, stack));
     const totalCost = partial.reduce((sum, l) => sum + l.cost, 0);
@@ -241,8 +241,8 @@ export class CostEngine {
     index: number,
     stack: number[],
   ): Omit<LineCost, 'shareOfTotal'> {
-    const ctx = `${recipe.name}, línea ${index + 1}`;
-    if (!(line.quantity > 0)) throw new CostingError(`${ctx}: la cantidad debe ser mayor que 0`);
+    const ctx = `${recipe.name}, ligne ${index + 1}`;
+    if (!(line.quantity > 0)) throw new CostingError(`${ctx} : la quantité doit être supérieure à 0`);
 
     let name: string;
     let pricePerBase: number;
@@ -251,7 +251,7 @@ export class CostEngine {
 
     if (line.kind === 'ingredient') {
       const ing = this.ingredients.get(line.refId);
-      if (!ing) throw new CostingError(`${ctx}: el ingrediente #${line.refId} no existe`);
+      if (!ing) throw new CostingError(`${ctx} : l'ingrédient #${line.refId} n'existe pas`);
       name = ing.name;
       pricePerBase = ingredientPricePerBase(ing);
       defaultLosses = ing.losses;
@@ -267,7 +267,7 @@ export class CostEngine {
 
     if (!sameDimension(line.unit, refUnit)) {
       throw new CostingError(
-        `${ctx} (${name}): la unidad "${line.unit}" no es compatible con "${refUnit}" (${dimensionOf(refUnit)})`,
+        `${ctx} (${name}) : l'unité "${line.unit}" n'est pas compatible avec "${refUnit}"`,
       );
     }
 

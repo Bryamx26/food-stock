@@ -120,7 +120,7 @@ export function RecipeEditorPage({ id }: { id: number | null }) {
     const seq = ++previewSeq.current;
     const timer = setTimeout(() => {
       api
-        .previewRecipe({ ...input, name: input.name || '(sin nombre)' }, id)
+        .previewRecipe({ ...input, name: input.name || '(sans nom)' }, id)
         .then((p) => {
           if (seq !== previewSeq.current) return;
           setPreview(p);
@@ -167,7 +167,7 @@ export function RecipeEditorPage({ id }: { id: number | null }) {
     setError(null);
     setNotice(null);
     if (lines.some((l) => !lineComplete(l) && (l.refId !== null || Number.isFinite(l.quantity)))) {
-      setError('Hay líneas incompletas o con valores no válidos. Complétalas o elimínalas.');
+      setError('Certaines lignes sont incomplètes ou contiennent des valeurs invalides. Complétez-les ou supprimez-les.');
       return;
     }
     setBusy(true);
